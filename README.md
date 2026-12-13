@@ -19,5 +19,6 @@ builds the channel-specific installer.
 
 The `gh-pages` branch contains the static site served by GitHub Pages. The
 `main` branch contains this README and the signature-verification workflow.
-The workflow uses only the public key from the `NIVRA_UPDATE_PUBLIC_KEY`
-repository variable; the private key never leaves the maintainer's MacBook.
+The workflow reads `key_id` from the manifest and selects the matching public
+key from `NIVRA_UPDATE_PUBLIC_KEY_PROD1` or `NIVRA_UPDATE_PUBLIC_KEY_PROD2`.
+The private keys never leave the maintainer's MacBook.

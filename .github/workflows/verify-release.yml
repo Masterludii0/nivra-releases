@@ -1,8 +1,10 @@
 name: Verify release manifest
 
-# This workflow only verifies signatures with the public key. It never signs
-# anything and never has access to the private update key. Set the repository
-# variable NIVRA_UPDATE_PUBLIC_KEY (the public key, not a secret) to enable it.
+# This workflow only verifies signatures with a public key selected by the
+# manifest's key_id. It never signs anything and never has access to the
+# private update keys. Set the repository variables
+# NIVRA_UPDATE_PUBLIC_KEY_PROD1 and NIVRA_UPDATE_PUBLIC_KEY_PROD2 (public keys,
+# not secrets) to enable it.
 
 on:
   release:
@@ -13,7 +15,7 @@ permissions:
 
 jobs:
   verify:
-    if: vars.NIVRA_UPDATE_PUBLIC_KEY != ''
+    if: vars.NIVRA_UPDATE_PUBLIC_KEY_PROD1 != '' || vars.NIVRA_UPDATE_PUBLIC_KEY_PROD2 != ''
     runs-on: ubuntu-latest
     steps:
       - name: Download the signed manifest
@@ -28,9 +30,11 @@ jobs:
 
       - name: Verify the Ed25519 signature
         env:
-          PUBKEY: ${{ vars.NIVRA_UPDATE_PUBLIC_KEY }}
+          PROD1: ${{ vars.NIVRA_UPDATE_PUBLIC_KEY_PROD1 }}
+          PROD2: ${{ vars.NIVRA_UPDATE_PUBLIC_KEY_PROD2 }}
         run: |
           python3 - <<'PY'
+          import json
           import os
           import subprocess
           import tempfile
@@ -38,10 +42,18 @@ jobs:
 
           payload = Path("release/manifest.json").read_bytes()
           signature = Path("release/manifest.json.sig").read_bytes()
+          key_id = json.loads(payload)["key_id"]
+          keys = {
+              "prod-1": os.environ.get("PROD1", ""),
+              "prod-2": os.environ.get("PROD2", ""),
+          }
+          pubkey = keys.get(key_id, "")
+          if not pubkey:
+              raise SystemExit(f"unknown or unconfigured key_id: {key_id}")
           prefix = bytes.fromhex("302a300506032b6570032100")
           with tempfile.TemporaryDirectory() as tmp:
               d = Path(tmp)
-              (d / "pub.der").write_bytes(prefix + bytes.fromhex(os.environ["PUBKEY"]))
+              (d / "pub.der").write_bytes(prefix + bytes.fromhex(pubkey))
               (d / "sig.bin").write_bytes(signature)
               (d / "msg.bin").write_bytes(payload)
               subprocess.run(
@@ -51,5 +63,5 @@ jobs:
                    "-sigfile", str(d / "sig.bin")],
                   check=True,
               )
-          print("signature OK")
+          print(f"signature OK ({key_id})")
           PY
