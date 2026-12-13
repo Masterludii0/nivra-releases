@@ -1,0 +1,55 @@
+name: Verify release manifest
+
+# This workflow only verifies signatures with the public key. It never signs
+# anything and never has access to the private update key. Set the repository
+# variable NIVRA_UPDATE_PUBLIC_KEY (the public key, not a secret) to enable it.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: vars.NIVRA_UPDATE_PUBLIC_KEY != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the signed manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release
+          gh release download "${{ github.event.release.tag_name }}" \
+            --repo "${{ github.repository }}" \
+            --pattern manifest.json --pattern manifest.json.sig \
+            --dir release
+
+      - name: Verify the Ed25519 signature
+        env:
+          PUBKEY: ${{ vars.NIVRA_UPDATE_PUBLIC_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import subprocess
+          import tempfile
+          from pathlib import Path
+
+          payload = Path("release/manifest.json").read_bytes()
+          signature = Path("release/manifest.json.sig").read_bytes()
+          prefix = bytes.fromhex("302a300506032b6570032100")
+          with tempfile.TemporaryDirectory() as tmp:
+              d = Path(tmp)
+              (d / "pub.der").write_bytes(prefix + bytes.fromhex(os.environ["PUBKEY"]))
+              (d / "sig.bin").write_bytes(signature)
+              (d / "msg.bin").write_bytes(payload)
+              subprocess.run(
+                  ["openssl", "pkeyutl", "-verify", "-pubin",
+                   "-inkey", str(d / "pub.der"), "-keyform", "DER",
+                   "-rawin", "-in", str(d / "msg.bin"),
+                   "-sigfile", str(d / "sig.bin")],
+                  check=True,
+              )
+          print("signature OK")
+          PY
