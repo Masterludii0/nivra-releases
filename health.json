@@ -1,0 +1,6 @@
+{
+  "status": "ok",
+  "service": "nivra-releases",
+  "channels": ["beta", "stable"],
+  "updated_utc": "2026-12-13T23:05:53Z"
+}
