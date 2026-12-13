@@ -1,0 +1,29 @@
+Nivra filter lists
+==================
+
+The full filter lists are not embedded in the Nivra installer. They are
+downloaded at runtime from their publishers, cached locally and used under
+their own licenses. The list catalogue with URLs, licenses and attribution is
+in filters/catalog.json.
+
+EasyList and EasyPrivacy
+------------------------
+Source:    https://easylist.to/
+Copyright: EasyList authors and contributors
+License:   dual-licensed under
+           - Creative Commons Attribution-ShareAlike 3.0 Unported
+             https://creativecommons.org/licenses/by-sa/3.0/
+           - GNU General Public License version 3 or later
+             https://www.gnu.org/licenses/gpl-3.0.html
+
+Nivra redistributes these files unmodified when it caches them and does not
+claim authorship. See filters/NOTICE.txt.
+
+Other lists
+-----------
+Liste FR, AdGuard lists and uBlock filters are fetched from their publishers
+under the license stated by each publisher. Their names, URLs and license
+links are in filters/catalog.json.
+
+The small fallback list bundled with Nivra is maintained by the Nivra project
+and is not a copy of the EasyList files.

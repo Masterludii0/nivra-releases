@@ -1,0 +1,23 @@
+adblock-rust and Brave adblock components
+=========================================
+
+Component: adblock-rust 0.13.6
+Commit:    1108c61472dd5a29ae56388ee936048c4fe5a69f
+Source:    https://github.com/brave/adblock-rust
+Copyright: Brave Software, Inc. and contributors
+License:   Mozilla Public License 2.0 (MPL-2.0)
+
+Components: adblock-cxx and the AdBlockEngine / cosmetic wrapper derived from
+Brave Core (commit 9407a970)
+Source:    https://github.com/brave/brave-core at the recorded commit, plus
+           this repository for Nivra's modifications
+License:   MPL-2.0
+
+The full MPL-2.0 text is in the repository LICENSE file and is distributed
+with the binary. The Source Code Form of the MPL-covered files is available
+from the upstream repositories above and from this repository; the release
+source archive contains the exact snapshot used for the build.
+
+Nivra's modifications to MPL-covered files, if any, are released under
+MPL-2.0. Files that are not MPL-covered remain under their respective
+licenses. No GPL-licensed browser code is included in the binary.

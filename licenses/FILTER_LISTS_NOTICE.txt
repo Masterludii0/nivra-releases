@@ -1,0 +1,17 @@
+Nivra bundled filter lists
+==========================
+
+easylist.txt and easyprivacy.txt are unmodified snapshots of the lists
+published by the EasyList project (https://easylist.to/).
+
+Copyright: EasyList authors and contributors.
+License: dual-licensed under
+  - Creative Commons Attribution-ShareAlike 3.0 Unported
+    https://creativecommons.org/licenses/by-sa/3.0/
+  - GNU General Public License version 3 or later
+    https://www.gnu.org/licenses/gpl-3.0.html
+
+Nivra redistributes these files unmodified and does not claim authorship.
+The lists are used locally by the built-in adblock engine; no data is sent
+to the EasyList project. Updated lists replace these files when the user
+refreshes filters.
